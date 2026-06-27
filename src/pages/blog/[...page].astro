@@ -1,0 +1,113 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { getCollection } from 'astro:content';
+import type { CollectionEntry } from 'astro:content';
+import { getPublishedBlogPosts } from '../../lib/blog';
+import { SITE_IMAGE } from "../../consts";
+
+export const prerender = true;
+
+// ブログ記事のOG画像のデフォルトURLを定義
+const defaultImage = SITE_IMAGE;
+
+export async function getStaticPaths({ paginate }: any) {
+  const posts = getPublishedBlogPosts(await getCollection('blog'));
+
+  return paginate(posts, { pageSize: 3 });  // 1ページあたりの表示件数設定
+}
+
+const { page } = Astro.props as any;
+const detailReturnPath = page.url.current;
+const nextPageUrl = page.url.prev;
+const prevPageUrl = page.url.next;
+---
+
+<BaseLayout title="記事一覧" description="記事の一覧ページです。">
+  <section>
+    <h2>記事一覧</h2>
+
+    {page.data.length > 0 ? (
+      page.data.map((post: CollectionEntry<'blog'>) => (
+        <article>
+          <div class="image20">
+            <div class="image20-image">
+              <a href={`/blog/${post.id}/?from=${encodeURIComponent(detailReturnPath)}`}>
+                <img
+                  src={post.data.image?.trim() ? post.data.image : defaultImage}
+                  alt={post.data.title}
+                />
+              </a>
+            </div>
+            <div class="image20-text">
+              <a href={`/blog/${post.id}/?from=${encodeURIComponent(detailReturnPath)}`}>
+                <h3>{post.data.title}</h3>
+              </a>
+              {post.data.description && (
+                <p>
+                  {post.data.description}<br />
+                  <a href={`/blog/${post.id}/?from=${encodeURIComponent(detailReturnPath)}`}>続きを読む</a>
+                </p>
+              )}
+              <small>
+                <span>公開日: {post.data.pubDate}</span>
+                {post.data.updatedDate && (
+                  <>
+                    <span>↻</span>
+                    <span>更新日: {post.data.updatedDate}</span>
+                  </>
+                )}
+              </small>
+            </div>
+          </div>
+        </article>
+      ))
+    ) : (
+      <p>記事がまだありません。</p>
+    )}
+
+    {page.lastPage > 1 && (
+      <nav aria-label="記事一覧のページネーション" class="pagination">
+        {nextPageUrl ? (
+          <a href={nextPageUrl} rel="prev">＜次のページ</a>
+        ) : (
+          <span>＜次のページ</span>
+        )}
+        <span>{page.currentPage} / {page.lastPage}</span>
+        {prevPageUrl ? (
+          <a href={prevPageUrl} rel="next">前のページ＞</a>
+        ) : (
+          <span>前のページ＞</span>
+        )}
+      </nav>
+    )}
+  </section>
+
+  <style>
+    /* imageレイアウト: image 左 20%, text 右 80% */
+    .image20 {
+      display: flex;
+      gap: 1rem;
+      align-items: flex-start;
+    }
+    .image20 .image20-image {
+      flex: 0 0 20%;
+      max-width: 20%;
+    }
+    .image20 .image20-image img {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 6px;
+    }
+    .image20 .image20-text {
+      flex: 1 1 80%;
+    }
+    .pagination {
+      display: flex;
+      justify-content: space-between;
+      gap: 1rem;
+      align-items: center;
+      margin-top: 2rem;
+    }
+  </style>
+</BaseLayout>

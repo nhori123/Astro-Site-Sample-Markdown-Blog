@@ -1,0 +1,66 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import NewBlog from "../components/NewBlog.astro";
+
+---
+
+<BaseLayout title="home" >
+  <section>
+    <h2>home</h2>
+    <p>ここはトップページです。</p>
+    <p>本文です。本文です。本文です。本文です。本文です。本文です。本文です。本文です。本文です。</p>
+    <h3>見出し h3</h3>
+    <h4>見出し h4</h4>
+    <h5>見出し h5</h5>
+
+    <table>
+      <thead>
+        <tr>
+          <th>見出し1</th>
+          <th>見出し2</th>
+          <th>見出し3</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>データ1</td>
+          <td>データ2</td>
+          <td>データ3</td>
+        </tr>
+        <tr>
+          <td>データ4</td>
+          <td>データ5</td>
+          <td>データ6</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <p>本文です。本文です。本文です。本文です。本文です。本文です。本文です。<br />本文です。本文です。</p>
+
+  </section>
+
+  <!-- 新着記事 -->
+  <section style="margin-top: 50px;">
+    <div 
+      class="fade"
+      x-data="{ show: false }"
+      x-intersect="show = true"
+      :class="{ 'show': show }"
+    >
+      <NewBlog />
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .fade {
+    opacity: 0;
+    transform: translateY(100px); /* 下から上へのフェードイン 100px */
+    transition: opacity 2s ease, transform 2s ease; /* 2secかけてフェードイン＆スライド */
+  }
+
+  .fade.show {
+    opacity: 1;
+    transform: translateY(0);
+  }
+</style>

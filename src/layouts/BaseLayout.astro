@@ -1,0 +1,81 @@
+
+---
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+import BackToTop from "../components/BackToTop.astro";
+import BmcWidget from "../components/BmcWidget.astro";
+import { SITE_NAME, SITE_TITLE, SITE_IMAGE, SITE_DESCRIPTION, OG_TYPE } from "../consts";
+
+interface Props {
+  siteName?: string;
+  title?: string;
+  image?: string;
+  description?: string;
+  ogType?: string;
+}
+
+// デフォルト値を設定
+const {
+  siteName = SITE_NAME,
+  title = SITE_TITLE,
+  image: rawImage = SITE_IMAGE,
+  description = SITE_DESCRIPTION,
+  ogType = OG_TYPE,
+} = Astro.props;
+
+// OG画像のURLを決定（空文字やスペースのみの場合はデフォルト画像を使用）
+const image = rawImage.trim() ? rawImage : SITE_IMAGE;
+
+---
+
+<!doctype html>
+<html lang="ja">
+  <head>
+    <!-- Global Metadata -->
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="/sample200.png" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <meta name="generator" content={Astro.generator} />
+
+    <!-- Canonical URL -->
+    <link rel="canonical" href={Astro.site + Astro.url.pathname} />
+
+    <!-- Primary Meta Tags -->
+    <title>{siteName}</title>
+    <meta name="title" content={title} />
+    <meta name="description" content={description} />
+
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content={ogType} />
+    <meta property="og:url" content={Astro.url} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={image} />
+
+    <!-- Twitter -->
+    <meta property="twitter:card" content="summary_large_image" />
+    <meta property="twitter:url" content={Astro.url} />
+    <meta property="twitter:title" content={title} />
+    <meta property="twitter:description" content={description} />
+    <meta property="twitter:image" content={image} />
+
+    <link rel="stylesheet" href="/style/pico.jade.min.css" />
+    <script>
+      import Alpine from 'alpinejs';
+      import intersect from '@alpinejs/intersect';
+
+      Alpine.plugin(intersect);
+      Alpine.start();
+    </script>
+  </head>
+  <body>
+    <Header />
+    <main class="container">
+      <slot />
+    </main>
+    <Footer />
+  </body>
+    <BackToTop />
+    <BmcWidget />
+</html>

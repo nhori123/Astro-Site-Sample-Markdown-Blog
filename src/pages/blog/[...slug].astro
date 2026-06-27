@@ -1,0 +1,113 @@
+---
+import { type CollectionEntry, getCollection, render } from 'astro:content';
+import BaseLayout from "../../layouts/BaseLayout.astro";
+
+export const prerender = true; // 静的サイト生成を有効にする
+
+export async function getStaticPaths() {
+	const posts = (await getCollection('blog')).sort(
+		(a, b) => b.data.pubDate.localeCompare(a.data.pubDate),
+	);
+
+	return posts.map((post, index) => ({
+		params: { slug: post.id },
+		props: {
+			post,
+      nextPost: posts[index - 1] ?? null,
+      prevPost: posts[index + 1] ?? null,
+		},
+	}));
+}
+
+type Props = {
+	post: CollectionEntry<'blog'>;
+	prevPost: CollectionEntry<'blog'> | null;
+	nextPost: CollectionEntry<'blog'> | null;
+};
+
+const { post, prevPost, nextPost } = Astro.props as Props;
+const { Content } = await render(post);
+
+const truncateTitle = (title: string) => {
+  const characters = Array.from(title);
+  return characters.length > 10 ? `${characters.slice(0, 10).join('')}…` : title; // 10文字以上の場合は省略して表示
+};
+---
+
+<BaseLayout title={post.data.title} description={post.data.description} image={post.data.image} ogType='article'>
+  <article>
+    <h2>{post.data.title}</h2>
+    <small>
+      <span>公開日: {post.data.pubDate}</span>
+      {post.data.updatedDate && (
+        <>
+          <span>↻</span>
+          <span>更新日: {post.data.updatedDate}</span>
+        </>
+      )}
+    </small>
+    <p>
+      <Content />
+    </p>
+  </article>
+
+  <nav aria-label="記事ナビゲーション" style="display: flex; justify-content: space-between; align-items: center;">
+    <div>
+      {nextPost ? (
+        <a href={`/blog/${nextPost.id}/`} data-preserve-from>
+          <span>＜次の記事</span>
+          <br />
+          <span>{truncateTitle(nextPost.data.title)}</span>
+        </a>
+      ) : (
+        <span>＜次の記事</span>
+      )}
+    </div>
+    <div style="text-align: right;">
+      {prevPost ? (
+        <a href={`/blog/${prevPost.id}/`} data-preserve-from>
+          <span>前の記事＞</span>
+          <br />
+          <span>{truncateTitle(prevPost.data.title)}</span>
+        </a>
+      ) : (
+        <span>前の記事＞</span>
+      )}
+    </div>
+  </nav>
+
+  <div style="text-align: center;">
+    <a href="/blog/" data-back-link>記事一覧へ戻る</a>
+  </div>
+
+  <script>
+    // @ts-nocheck
+    const from = new URL(window.location.href).searchParams.get('from');
+
+    /** @param {HTMLAnchorElement | null} link */
+    const applyFrom = (link) => {
+      if (!link) return;
+
+      const url = new URL(link.href, window.location.origin);
+
+      if (from && from.startsWith('/blog/')) {
+        url.searchParams.set('from', from);
+      } else {
+        url.searchParams.delete('from');
+      }
+
+      link.href = `${url.pathname}${url.search}${url.hash}`;
+    };
+
+    const backLink = document.querySelector('[data-back-link]');
+    const navLinks = document.querySelectorAll('[data-preserve-from]');
+
+    if (from && from.startsWith('/blog/')) {
+      navLinks.forEach((link) => applyFrom(link));
+
+      if (backLink) {
+        backLink.setAttribute('href', from);
+      }
+    }
+  </script>
+</BaseLayout>

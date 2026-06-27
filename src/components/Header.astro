@@ -1,0 +1,38 @@
+
+<header class="container-fluid" style="border-bottom: 1px solid #cdd4cf;">
+  <div style="display: flex; align-items: center; gap: 0;">
+    <div><img src="/sample200.png" alt="ICON画像" style="width: 48px; height: 48px;"></div>
+    <div><h1 style="margin: 0;">Site Title</h1></div>
+  </div>
+  <p>Site TitleはセマンティックなHTML要素にCSSを適用しているサンプルサイトです。</p>
+  <nav>
+    <ul></ul>
+    <ul>
+      <li><a href="/">home</a></li>
+      <li><a href="/blog">blog</a></li>
+    </ul>
+    <ul></ul>
+  </nav>
+</header>
+
+<style>
+  /* スマホ等 幅が狭い場合にヘッダ内の真ん中のnavリストをグリッド表示にする */
+  @media (max-width: 768px) {
+    header.container-fluid nav ul:nth-of-type(2) {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.5rem;
+      padding: 0;
+      margin: 0;
+    }
+    header.container-fluid nav ul:nth-of-type(2) li {
+      list-style: none;
+    }
+    header.container-fluid nav ul:nth-of-type(2) a {
+      display: block;
+      padding: 0.5rem 0.6rem;
+      border-radius: 4px;
+      text-align: center;
+    }
+  }
+</style>

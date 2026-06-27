@@ -1,0 +1,79 @@
+---
+import { getCollection } from 'astro:content';
+
+import type { CollectionEntry } from 'astro:content';
+import { getPublishedBlogPosts } from '../lib/blog';
+import { SITE_IMAGE } from "../consts";
+
+// ブログ記事のOG画像のデフォルトURLを定義
+const defaultImage = SITE_IMAGE;
+
+const latestPosts = getPublishedBlogPosts(await getCollection('blog')).slice(0, 3);  // 最新の3件を取得
+---
+
+<h2>新着記事</h2>
+
+{latestPosts.length > 0 ? (
+  <>
+    {latestPosts.map((post: CollectionEntry<'blog'>) => (
+      <article>
+        <div class="image20">
+          <div class="image20-image">
+            <a href={`/blog/${post.id}/`}>
+              <img
+                src={post.data.image?.trim() ? post.data.image : defaultImage}
+                alt={post.data.title}
+              />
+            </a>
+          </div>
+          <div class="image20-text">
+            <a href={`/blog/${post.id}/`}>
+              <h3>{post.data.title}</h3>
+            </a>
+            {post.data.description && (
+              <p>
+                {post.data.description}<br />
+                <a href={`/blog/${post.id}/`}>続きを読む</a>
+              </p>
+            )}
+            <small>
+              <span>公開日: {post.data.pubDate}</span>
+              {post.data.updatedDate && (
+                <>
+                  <span>↻</span>
+                  <span>更新日: {post.data.updatedDate}</span>
+                </>
+              )}
+            </small>
+          </div>
+        </div>
+      </article>
+    ))}
+    <div style="text-align: center;">
+      <a href="/blog/">記事一覧へ</a>
+    </div>
+  </>
+) : (
+  <p>記事がまだありません。</p>
+)}
+
+<style>
+  .image20 {
+    display: flex;
+    gap: 1rem;
+    align-items: flex-start;
+  }
+  .image20 .image20-image {
+    flex: 0 0 20%;
+    max-width: 20%;
+  }
+  .image20 .image20-image img {
+    width: 100%;
+    height: auto;
+    display: block;
+    border-radius: 6px;
+  }
+  .image20 .image20-text {
+    flex: 1 1 80%;
+  }
+</style>
